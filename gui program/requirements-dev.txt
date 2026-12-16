@@ -1,0 +1,12 @@
+# The tests (tests/run_all.py) need pandas in addition to requirements.txt.
+# scikit-learn, scipy, joblib and threadpoolctl are needed only to repeat the comparison of the numpy forward pass with
+# the original scikit-learn models of the study (test_sklearn_identical, skipped here because the models are not part of
+# this repository); they are the versions the models were written with.
+-r requirements.txt
+pandas==2.3.3
+pytz==2026.4
+tzdata==2026.4
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+threadpoolctl==3.7.0

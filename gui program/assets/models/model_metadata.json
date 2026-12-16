@@ -1,0 +1,1469 @@
+{
+ "purpose": "deployment arrays of the GUI (release v2.0, revised paper); not used for any number of the paper",
+ "created": "2026-12-11",
+ "script": "export_deployment_arrays.py (research-side export script; not part of this repository, it needs the research data)",
+ "script_sha256": "445c9c54b288960bfa966f49d755d9c538ebfe20e695d46abbd1fe994fe6356b",
+ "sources": {
+  "classifier_models.pkl": {
+   "sha256": "504c371a3464a9352d26a0834bdecfd7069b2e29a1626bebbfcc8716186182b1",
+   "key": "fin",
+   "origin": "final single-stage classifier of the revised paper"
+  },
+  "capacity_module.pkl": {
+   "sha256": "0d16556c722ad87dce457d18cf6202f99d90dc080d1e753156ef50b9c8362ef6",
+   "origin": "capacity module of the revised paper"
+  },
+  "low_confidence_threshold.json": {
+   "sha256": "cce655edcfa45dd0a0733bb24902bed287400f7cd9e06571daf926aec13d4cce",
+   "key": "s1.esik",
+   "origin": "threshold of the low-confidence flag"
+  }
+ },
+ "source_pin": {
+  "file": "source_summary.json",
+  "pinned": "2026-12-11 17:57:34",
+  "sha256": "feed09091f453240349205230302c55384398e2065b64321ff2d6b6d0b9d122b"
+ },
+ "dataset": {
+  "file": "batch_productionA_seed42_paper2_pz.csv",
+  "sha256": "2d33b6e85a8e4584a86de8df67d78b604a459e51490f735c0043cbc3b1d7091c",
+  "label_column": "label_pz_b",
+  "structural_model": {
+   "panel": 1,
+   "backbone": "lignos2019",
+   "alpha": 0.02
+  }
+ },
+ "encodings": {
+  "grade_ord": {
+   "S235": 0,
+   "S275": 1,
+   "S355": 2
+  },
+  "soil_ord": {
+   "ZA": 0,
+   "ZB": 1,
+   "ZC": 2,
+   "ZD": 3,
+   "ZE": 4
+  }
+ },
+ "classifier": {
+  "name": "single-stage classifier",
+  "family": "MLPClassifier in Pipeline(StandardScaler, MLPClassifier), soft vote of five networks",
+  "input_order": [
+   "n_story",
+   "n_bay",
+   "L_bay",
+   "h1",
+   "h_typ",
+   "Htot",
+   "B_tot",
+   "G_line",
+   "Q_line",
+   "M_building",
+   "grade_ord",
+   "SDS",
+   "d_col",
+   "bf_col",
+   "tf_col",
+   "tw_col",
+   "d_beam",
+   "bf_beam",
+   "tf_beam",
+   "tw_beam",
+   "SD1"
+  ],
+  "seeds": [
+   42,
+   1,
+   2,
+   3,
+   4
+  ],
+  "states": [
+   "IO",
+   "LS",
+   "CP",
+   "C"
+  ],
+  "class_codes": {
+   "IO": 0,
+   "LS": 1,
+   "CP": 2,
+   "C": 3
+  },
+  "n_layers": 3,
+  "activation": "tanh",
+  "out_activation": "softmax",
+  "hidden_layer_sizes": [
+   128,
+   64
+  ],
+  "effective": {
+   "alpha": 0.001892034982158258,
+   "learning_rate_init": 0.00028973057068471957,
+   "max_iter": 400,
+   "batch_size": "auto",
+   "solver": "adam",
+   "early_stopping": false
+  },
+  "n_iter": [
+   400,
+   390,
+   400,
+   400,
+   400
+  ],
+  "decision": "mean of the five softmax outputs, divided by its sum; predicted state = largest probability",
+  "label": "label of the study data set: Annex 5C of TBEC 2018, most severe state over the beam ends, column ends and panel zones up to the target displacement. Ductility level of a member (Table 9.3 of TBEC 2018, high or limited) from the flange and web slenderness of its section, the limits taken with the nominal F_y: one level per frame for the beams (no axial term) and one per column (column line and storey), the web limit taken with a design axial force estimated as (1.2 G + 1.6 Q) x tributary width x number of storeys from that storey to the roof. Beam ends: Table 5C.1 limits of 1, 6 and 9 theta_y (high) or 0.25, 3 and 4 theta_y (limited), no axial term. Column ends: Table 5C.2 limits with P = axial force of the column at the largest plastic rotation of that end (Annex 5C.0; tension taken as zero, a study decision) and theta_y multiplied by (1 - P / P_ye), P_ye = A F_ye; for P / P_c < 0.20: 1, 6 and 9 theta_y (high) or 0.25, 3 and 4 theta_y (limited); for 0.20 <= P / P_c <= 0.50: 1.5 f, 9 f and 13.5 f theta_y with f = 1 - 1.66 P / P_c (high) or 0.25, 0.7 and 1 theta_y (limited); P_c = A F_cr, F_cr the flexural buckling stress computed with the expected yield strength F_ye (smaller of the two principal axes; K = 1 with the storey height, a study decision). A column end with P / P_c > 0.50 is force-controlled and is C if its plastic rotation exceeds 1e-6 rad (a study decision); the same holds for an end of a member whose section satisfies neither the high nor the limited slenderness condition (flange or web beyond the limited-ductility limit); this rule is a study decision. Panel zones: plastic shear distortion up to 1 theta_y,pz IO, up to 9 LS, up to 12 CP, above C (shear-zone row of Table 5C.2), theta_y,pz = F_ye / (sqrt(3) G) sqrt(1 - (P / P_ye)^2) (ASCE/SEI 41-17 Eq. 9-3), P = axial force of the column below the joint at the largest plastic distortion of the panel (tension taken as zero, a study decision). Strength rule: C when the analysis stopped, not for a numerical reason, before the target displacement or delta_u < delta_t; analyses that failed numerically are not labelled. Differs from the label of the first submission"
+ },
+ "capacity": {
+  "family": "MLPRegressor in Pipeline(StandardScaler, MLPRegressor); 25 networks per quantity (5 random initializations x 5 cross-validation folds), mean in physical units in the stored order",
+  "input_order": [
+   "n_story",
+   "n_bay",
+   "L_bay",
+   "h1",
+   "h_typ",
+   "Htot",
+   "B_tot",
+   "G_line",
+   "Q_line",
+   "M_building",
+   "grade_ord",
+   "d_col",
+   "bf_col",
+   "tf_col",
+   "tw_col",
+   "d_beam",
+   "bf_beam",
+   "tf_beam",
+   "tw_beam",
+   "SDS"
+  ],
+  "targets": [
+   "Vy",
+   "dy",
+   "Vmax",
+   "dmax",
+   "du",
+   "T1",
+   "c"
+  ],
+  "transforms": {
+   "Vy": "log1p",
+   "dy": "lognormH",
+   "Vmax": "log1p",
+   "dmax": "lognormH",
+   "du": "lognormH",
+   "T1": "raw",
+   "c": "log"
+  },
+  "transform_definitions": {
+   "log1p": "y = exp(z) - 1",
+   "lognormH": "y = exp(z) H_tot",
+   "log": "y = exp(z)",
+   "raw": "y = z"
+  },
+  "layout": {
+   "Vy": {
+    "unit": "kN",
+    "n_layers": 4,
+    "activation": "tanh",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     128,
+     64,
+     32
+    ],
+    "tuned": {
+     "arch": "128-64-32",
+     "alpha": 7.728882542895705e-05,
+     "lr": 0.004685149693504169,
+     "activation": "tanh",
+     "batch_size": 128,
+     "max_iter": 400
+    },
+    "n_iter": [
+     19,
+     19,
+     19,
+     18,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     18,
+     19,
+     19,
+     18,
+     18,
+     18,
+     18,
+     18,
+     19,
+     19,
+     19,
+     19,
+     19
+    ]
+   },
+   "dy": {
+    "unit": "m",
+    "n_layers": 4,
+    "activation": "tanh",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     128,
+     64,
+     32
+    ],
+    "tuned": {
+     "arch": "128-64-32",
+     "alpha": 6.902250795644966e-06,
+     "lr": 0.004638874704718221,
+     "activation": "tanh",
+     "batch_size": 128,
+     "max_iter": 400
+    },
+    "n_iter": [
+     18,
+     19,
+     19,
+     19,
+     19,
+     18,
+     19,
+     19,
+     18,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     19,
+     18,
+     19,
+     19,
+     19,
+     19,
+     18,
+     18,
+     19,
+     19
+    ]
+   },
+   "Vmax": {
+    "unit": "kN",
+    "n_layers": 5,
+    "activation": "tanh",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     256,
+     128,
+     64,
+     32
+    ],
+    "tuned": {
+     "arch": "256-128-64-32",
+     "alpha": 6.460674079453194e-06,
+     "lr": 0.0024678250119992188,
+     "activation": "tanh",
+     "batch_size": 128,
+     "max_iter": 700
+    },
+    "n_iter": [
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18
+    ]
+   },
+   "dmax": {
+    "unit": "m",
+    "n_layers": 3,
+    "activation": "tanh",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     512,
+     256
+    ],
+    "tuned": {
+     "arch": "512-256",
+     "alpha": 0.00011001844631481704,
+     "lr": 0.0014084310616820639,
+     "activation": "tanh",
+     "batch_size": 128,
+     "max_iter": 500
+    },
+    "n_iter": [
+     26,
+     31,
+     25,
+     28,
+     25,
+     25,
+     25,
+     30,
+     27,
+     27,
+     25,
+     36,
+     33,
+     24,
+     30,
+     25,
+     28,
+     24,
+     24,
+     32,
+     27,
+     27,
+     25,
+     33,
+     33
+    ]
+   },
+   "du": {
+    "unit": "m",
+    "n_layers": 5,
+    "activation": "tanh",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     256,
+     128,
+     64,
+     32
+    ],
+    "tuned": {
+     "arch": "256-128-64-32",
+     "alpha": 0.0015585673745633231,
+     "lr": 0.002266205886430307,
+     "activation": "tanh",
+     "batch_size": 128,
+     "max_iter": 300
+    },
+    "n_iter": [
+     26,
+     25,
+     24,
+     25,
+     24,
+     24,
+     25,
+     25,
+     25,
+     25,
+     25,
+     26,
+     25,
+     27,
+     25,
+     24,
+     25,
+     25,
+     27,
+     26,
+     25,
+     25,
+     25,
+     25,
+     25
+    ]
+   },
+   "T1": {
+    "unit": "s",
+    "n_layers": 5,
+    "activation": "relu",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     256,
+     128,
+     64,
+     32
+    ],
+    "tuned": {
+     "arch": "256-128-64-32",
+     "alpha": 1.896648617304078e-07,
+     "lr": 0.00265770704108804,
+     "activation": "relu",
+     "batch_size": 128,
+     "max_iter": 300
+    },
+    "n_iter": [
+     19,
+     19,
+     25,
+     19,
+     19,
+     24,
+     22,
+     27,
+     19,
+     25,
+     19,
+     20,
+     24,
+     19,
+     27,
+     19,
+     19,
+     22,
+     25,
+     19,
+     19,
+     19,
+     19,
+     19,
+     24
+    ]
+   },
+   "c": {
+    "unit": "",
+    "n_layers": 5,
+    "activation": "relu",
+    "out_activation": "identity",
+    "hidden_layer_sizes": [
+     256,
+     128,
+     64,
+     32
+    ],
+    "tuned": {
+     "arch": "256-128-64-32",
+     "alpha": 1.735125851114502e-07,
+     "lr": 0.003970890712666122,
+     "activation": "relu",
+     "batch_size": 128,
+     "max_iter": 400
+    },
+    "n_iter": [
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18,
+     18
+    ]
+   }
+  },
+  "members": {
+   "Vy": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "dy": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "Vmax": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "dmax": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "du": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "T1": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ],
+   "c": [
+    [
+     42,
+     0
+    ],
+    [
+     42,
+     1
+    ],
+    [
+     42,
+     2
+    ],
+    [
+     42,
+     3
+    ],
+    [
+     42,
+     4
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     2
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     0
+    ],
+    [
+     2,
+     1
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     2,
+     4
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     3,
+     3
+    ],
+    [
+     3,
+     4
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     4,
+     2
+    ],
+    [
+     4,
+     3
+    ],
+    [
+     4,
+     4
+    ]
+   ]
+  }
+ },
+ "target_displacement": {
+  "definition": "delta_t = c S_de(T_1); S_de = S_ae(T_1) g (T_1 / 2 pi)^2, TBEC 2018 Eq. 2.2, T_L = 6 s, g = 9.80665 m/s2; T_1 bounded below by 1e-9",
+  "V_at_dt": "curve (0, 0)-(delta_y, V_y)-(delta_max, V_max)-(delta_u, 0.8 V_max), beyond delta_u with the same slope, not below zero"
+ },
+ "beyond_peak": {
+  "estimate": "delta_t > delta_max",
+  "warning": "beyond-peak estimate and predicted state not C"
+ },
+ "low_confidence": {
+  "threshold": 0.8161165681458271,
+  "rule": "largest class probability < threshold (5th percentile of the largest probability in the internal validation of the classifier)",
+  "source": {
+   "file": "low_confidence_threshold.json",
+   "key": "s1.esik",
+   "sha256": "cce655edcfa45dd0a0733bb24902bed287400f7cd9e06571daf926aec13d4cce",
+   "value": 0.8161165681458271,
+   "asserted_equal": true
+  }
+ },
+ "ratios": {
+  "note": "information only; not inputs of the classifier",
+  "definitions": {
+   "theta_t": "delta_t / H_tot",
+   "DCR_delta": "delta_t / delta_u",
+   "mu_d": "delta_t / delta_y",
+   "V_at_dt_over_Vmax": "V(delta_t) / V_max",
+   "Vy_over_W_Sa": "V_y / (W S_a(T_1)), W = (G + 0.30 Q) B_tot N_story"
+  }
+ },
+ "environment": {
+  "python": "3.12.15",
+  "numpy": "2.5.3",
+  "scikit_learn": "1.9.1"
+ },
+ "gui_spec_default_example": {
+  "status": "updated_after_delivery",
+  "reason": "default example of gui_spec.json regenerated for the full re-run (models of this file); frame fixed to 86834 by the authors",
+  "file": "assets/gui_spec.json",
+  "evaluated_by_this_export": false,
+  "sha256": "6b04fec05015b62c6a175cfe619c6a0b7d0aebce13b34933ee73495b7040f92d",
+  "spec_data_file": "batch_productionA_seed42_paper2_pz.csv",
+  "frame_id": 86834,
+  "model_id_dd2": 173667,
+  "labels": {
+   "DD-2": "LS",
+   "DD-1": "C"
+  },
+  "prediction_checked": true,
+  "default_candidates_checked": [
+   {
+    "frame_id": 86834,
+    "predicted": {
+     "DD-2": "LS",
+     "DD-1": "C"
+    },
+    "ok": true
+   }
+  ],
+  "at_export": {
+   "status": "not_updated",
+   "reason": "default example of gui_spec.json was selected with an earlier label and an earlier classifier",
+   "file": "assets/gui_spec.json",
+   "evaluated_by_this_export": false,
+   "note": "the example frame is regenerated after delivery; until then its stored outcomes below must not be read as passed",
+   "file_present": true,
+   "sha256": "01ace7d86971377ed7eda71448b9521be81ef46dec198bb9c0d0fc5772097425",
+   "spec_data_file": "earlier version of the study data set",
+   "frame_id": 86834,
+   "model_id_dd2": 173667,
+   "stored_outcomes": {
+    "default.labels": {
+     "stored_value": {
+      "DD-2": "IO",
+      "DD-1": "CP"
+     },
+     "status": "not_updated",
+     "reason": "default example of gui_spec.json was selected with an earlier label and an earlier classifier"
+    },
+    "default.prediction_checked": {
+     "stored_value": true,
+     "status": "not_updated",
+     "reason": "default example of gui_spec.json was selected with an earlier label and an earlier classifier"
+    },
+    "default_candidates_checked": {
+     "stored_value": [
+      {
+       "frame_id": 86834,
+       "predicted": {
+        "DD-2": "IO",
+        "DD-1": "CP"
+       },
+       "ok": true
+      }
+     ],
+     "status": "not_updated",
+     "reason": "default example of gui_spec.json was selected with an earlier label and an earlier classifier"
+    }
+   }
+  }
+ },
+ "files": {
+  "classifier_capacity_weights.npz": "6743327511b6ed6eb4bde4a9d937e35222b1c5e20797a6812695ca74445e6771"
+ },
+ "export_check": {
+  "rows": 62152,
+  "reference": "reference_test.csv.gz",
+  "reference_sha256": "dae9b6fad7e4c9192c2ea3886c1f5cc809f4876962a1f9d566a37d270e2e1585",
+  "networks_compared": 180,
+  "identical_member_outputs": true,
+  "reference_summary": {
+   "file": "reference_summary.json",
+   "sha256": "9b0aaeefdbb22145d80d78bc46cde89b18c37eaa25b9324019b0b5c5822291b2",
+   "compared": [
+    "classifier_input_order",
+    "classifier_model_sha256",
+    "low_confidence_threshold",
+    "capacity_input_order",
+    "capacity_targets",
+    "capacity_module_sha256",
+    "rows",
+    "classifier_algorithm"
+   ],
+   "mismatch": [],
+   "classifier_input_order_equal": true,
+   "capacity_input_order_equal": true
+  },
+  "gui_spec_default_example": {
+   "status": "not_updated",
+   "reason": "default example of gui_spec.json was selected with an earlier label and an earlier classifier"
+  },
+  "interface_vs_reference": {
+   "rows": 62152,
+   "predictor": "core.predictor.Predictor.predict_rows",
+   "tolerance": 1e-09,
+   "tolerance_kind": "absolute for P_*, relative to the reference for cap_*; class and flags exact",
+   "quantities": {
+    "P_IO": {
+     "kind": "absolute",
+     "bit_identical": false,
+     "largest_abs_difference": 8.639736061993863e-20,
+     "largest_rel_difference": null,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "P_LS": {
+     "kind": "absolute",
+     "bit_identical": false,
+     "largest_abs_difference": 1.1102230246251565e-15,
+     "largest_rel_difference": null,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "P_CP": {
+     "kind": "absolute",
+     "bit_identical": false,
+     "largest_abs_difference": 6.938893903907228e-16,
+     "largest_rel_difference": null,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "P_C": {
+     "kind": "absolute",
+     "bit_identical": false,
+     "largest_abs_difference": 1.0547118733938987e-15,
+     "largest_rel_difference": null,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "classifier_class": {
+     "kind": "exact",
+     "rows_different": 0,
+     "first_rows": []
+    },
+    "cap_Vy": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_dy": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_Vmax": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_dmax": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_du": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_T1": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_c": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "cap_dt": {
+     "kind": "relative",
+     "bit_identical": true,
+     "largest_abs_difference": 0.0,
+     "largest_rel_difference": 0.0,
+     "rows_outside_tolerance": 0,
+     "first_rows": []
+    },
+    "beyond_peak_estimate": {
+     "kind": "exact",
+     "rows_different": 0,
+     "first_rows": []
+    },
+    "interface_warning": {
+     "kind": "exact",
+     "rows_different": 0,
+     "first_rows": []
+    },
+    "low_confidence_flag": {
+     "kind": "exact",
+     "rows_different": 0,
+     "first_rows": []
+    }
+   },
+   "failed": []
+  }
+ }
+}

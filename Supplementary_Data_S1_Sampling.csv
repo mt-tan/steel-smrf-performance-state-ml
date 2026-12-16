@@ -1,0 +1,13 @@
+﻿Story_group,Hazard,Target_group,Test_count,Modal_sample_count,Full_frame_count,Selection_probability_given_modal_sample,Test_count_covered_by_full_frame_weights
+2-3,DD-2,Before peak,7185,115,20,0.17391304347826086,7185
+2-3,DD-2,Beyond peak below C,657,115,20,0.17391304347826086,657
+2-3,DD-1,Before peak,2889,115,20,0.17391304347826086,2889
+2-3,DD-1,Beyond peak below C,624,116,20,0.1724137931034483,623
+4-6,DD-2,Before peak,10578,171,20,0.11695906432748537,10578
+4-6,DD-2,Beyond peak below C,1196,186,20,0.10752688172043011,1196
+4-6,DD-1,Before peak,4621,171,20,0.11695906432748537,4621
+4-6,DD-1,Beyond peak below C,855,207,20,0.0966183574879227,855
+7-8,DD-2,Before peak,5035,114,20,0.17543859649122806,5035
+7-8,DD-2,Beyond peak below C,510,137,20,0.145985401459854,510
+7-8,DD-1,Before peak,2207,114,20,0.17543859649122806,2207
+7-8,DD-1,Beyond peak below C,383,145,20,0.13793103448275862,383
